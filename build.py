@@ -16,7 +16,7 @@ def main():
             sys.exit(1)
 
     # Now import should succeed
-    import pywrangler.utils
+
     file_path = pywrangler.utils.__file__
     print(f"Locating pywrangler utils at: {file_path}")
     
