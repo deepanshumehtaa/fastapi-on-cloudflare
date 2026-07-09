@@ -16,7 +16,7 @@ def main():
             sys.exit(1)
 
     # Now import should succeed
-
+    import pywrangler.utils
     file_path = pywrangler.utils.__file__
     print(f"Locating pywrangler utils at: {file_path}")
     
@@ -34,10 +34,29 @@ def main():
     else:
         print("pywrangler import already patched or not found.")
         
-    # 2. Run the pywrangler sync command
+    # 2. Run the pywrangler sync command and capture output for debugging
     print("Running: uv run pywrangler sync")
-    result = subprocess.run(["uv", "run", "pywrangler", "sync"])
-    sys.exit(result.returncode)
+    try:
+        # Run and merge stdout/stderr to console
+        result = subprocess.run(
+            ["uv", "run", "pywrangler", "sync"],
+            capture_output=True,
+            text=True
+        )
+        if result.returncode != 0:
+            print("--- pywrangler sync failed! ---")
+            print(f"Exit code: {result.returncode}")
+            print("--- STDOUT ---")
+            print(result.stdout)
+            print("--- STDERR ---")
+            print(result.stderr)
+            sys.exit(result.returncode)
+        else:
+            print(result.stdout)
+            print("pywrangler sync completed successfully!")
+    except Exception as e:
+        print(f"Failed to run pywrangler sync: {e}")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
