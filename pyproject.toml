@@ -9,6 +9,10 @@ dependencies = [
     "fastapi>=0.139.0",
     "python-multipart>=0.0.9",
     "pywrangler>=0.0.2",
+    "streamlit>=1.35.0",
+    "requests>=2.31.0",
+    "workers-py>=1.6.1",
+    "tomli>=2.0.1",
 ]
 
 [dependency-groups]
