@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cloudflare Workers & Pywrangler build outputs
+python_modules/
+.venv-workers/
+.wrangler/
+wrangler.log
+.agents/
