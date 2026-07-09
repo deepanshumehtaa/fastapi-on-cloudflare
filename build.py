@@ -3,29 +3,36 @@ import subprocess
 import sys
 
 def main():
-    # 1. Locate and patch the pywrangler library in the active environment
+    # 1. Self-bootstrap: install workers-py and tomli if missing
     try:
         import pywrangler.utils
-        file_path = pywrangler.utils.__file__
-        print(f"Locating pywrangler utils at: {file_path}")
-        
-        with open(file_path, "r") as f:
-            content = f.read()
-            
-        target = "from rich.logging import Console, RichHandler"
-        replacement = "from rich.console import Console\nfrom rich.logging import RichHandler"
-        
-        if target in content:
-            content = content.replace(target, replacement)
-            with open(file_path, "w") as f:
-                f.write(content)
-            print("Successfully patched pywrangler import bug!")
-        else:
-            print("pywrangler import already patched or not found.")
-            
     except ImportError:
-        print("pywrangler is not installed in the environment yet.")
-        sys.exit(1)
+        print("pywrangler not found in the environment. Bootstrapping installation...")
+        try:
+            subprocess.run(["uv", "pip", "install", "workers-py", "tomli"], check=True)
+            print("Successfully installed pywrangler and tomli!")
+        except Exception as e:
+            print(f"Failed to bootstrap dependencies: {e}")
+            sys.exit(1)
+
+    # Now import should succeed
+    import pywrangler.utils
+    file_path = pywrangler.utils.__file__
+    print(f"Locating pywrangler utils at: {file_path}")
+    
+    with open(file_path, "r") as f:
+        content = f.read()
+        
+    target = "from rich.logging import Console, RichHandler"
+    replacement = "from rich.console import Console\nfrom rich.logging import RichHandler"
+    
+    if target in content:
+        content = content.replace(target, replacement)
+        with open(file_path, "w") as f:
+            f.write(content)
+        print("Successfully patched pywrangler import bug!")
+    else:
+        print("pywrangler import already patched or not found.")
         
     # 2. Run the pywrangler sync command
     print("Running: uv run pywrangler sync")
